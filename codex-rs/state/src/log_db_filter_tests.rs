@@ -7,7 +7,7 @@ use uuid::Uuid;
 use super::*;
 
 #[tokio::test]
-async fn sqlite_sink_drops_low_level_opentelemetry_sdk_logs() {
+async fn sqlite_sink_drops_low_level_logs_by_default() {
     let codex_home =
         std::env::temp_dir().join(format!("codex-state-log-db-filter-{}", Uuid::new_v4()));
     let runtime = StateRuntime::init(
@@ -25,7 +25,9 @@ async fn sqlite_sink_drops_low_level_opentelemetry_sdk_logs() {
     tracing::trace!(target: "opentelemetry_sdk", "dropped-trace");
     tracing::debug!(target: "opentelemetry_sdk", "dropped-debug");
     tracing::info!(target: "opentelemetry_sdk", "retained-info");
-    tracing::trace!(target: "codex_state", "retained-trace");
+    tracing::trace!(target: "codex_state", "dropped-generic-trace");
+    tracing::debug!(target: "codex_state", "dropped-generic-debug");
+    tracing::info!(target: "codex_state", "retained-generic-info");
     tracing::trace!(
         target: "codex_api::responses_websocket_timing",
         payload = "complete timing payload",
@@ -49,7 +51,7 @@ async fn sqlite_sink_drops_low_level_opentelemetry_sdk_logs() {
             .collect::<Vec<_>>(),
         vec![
             ("INFO", "opentelemetry_sdk", Some("retained-info")),
-            ("TRACE", "codex_state", Some("retained-trace")),
+            ("INFO", "codex_state", Some("retained-generic-info")),
         ]
     );
 
